@@ -1,0 +1,43 @@
+[package]
+name = "holofront"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.75"
+description = "Class-based 3D Conquest battle game: ECS core, bot AI, vehicles, software 3D renderer"
+
+[features]
+default = []
+# Playable 3D window (software-rendered, no GPU needed). `cargo run --release --features viewer --bin play`
+viewer = ["dep:winit", "dep:softbuffer"]
+# Optional real-time audio output (cpal). Core + tests need no system libs.
+audio = ["dep:cpal"]
+full = ["viewer", "audio"]
+
+[dependencies]
+hecs = "=0.10.5"
+# Pure-Rust windowing. X11-only on Linux (works under XWayland) keeps the build free of
+# system headers; Windows and macOS use their native backends.
+winit = { version = "=0.29.15", default-features = false, features = ["x11", "rwh_06"], optional = true }
+softbuffer = { version = "=0.4.6", default-features = false, features = ["x11", "x11-dlopen"], optional = true }
+cpal = { version = "=0.15.3", optional = true }
+
+[[bin]]
+name = "sim"
+path = "src/bin/sim.rs"
+
+[[bin]]
+name = "shot"
+path = "src/bin/shot.rs"
+
+[[bin]]
+name = "play"
+path = "src/bin/play.rs"
+required-features = ["viewer"]
+
+[[bin]]
+name = "sound"
+path = "src/bin/sound.rs"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
